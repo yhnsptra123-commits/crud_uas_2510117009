@@ -87,7 +87,6 @@ class KamarController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            // Hapus gambar lama
             if ($kamar->gambar && Storage::disk('public')->exists($kamar->gambar)) {
                 Storage::disk('public')->delete($kamar->gambar);
             }

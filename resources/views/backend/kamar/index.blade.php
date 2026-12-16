@@ -31,12 +31,12 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($kamars as $index =>$kamar)
+                    @foreach($kamars as $index => $kamar)
                     <tr>
                         <td>{{ $index + 1 }}</td>
                         <td class="fw-bold">{{ $kamar->id_kamar }}</td>
                         <td>
-                            @if($kamar->gambar && file_exists(public_path('storage/' .$kamar->gambar)))
+                            @if($kamar->gambar)
                                 <img src="{{ asset('storage/' . $kamar->gambar) }}" alt="{{ $kamar->tipe_kamar }}" width="75" height="55" class="rounded object-fit-cover border">
                             @else
                                 <span class="badge bg-secondary">No Image</span>
@@ -77,7 +77,8 @@
 
 @push('scripts')
 <script>
-    $(document).ready(function() {$('#tableKamar').DataTable();
+    $(document).ready(function() {
+        $('#tableKamar').DataTable();
     });
 </script>
 @endpush
