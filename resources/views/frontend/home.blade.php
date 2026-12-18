@@ -67,8 +67,33 @@
         @forelse($kamars as $kamar)
             <div class="col-md-4">
                 <div class="card card-kamar h-100 shadow-sm border-0">
-                    @if($kamar->gambar && file_exists(public_path('storage/' . $kamar->gambar)))
-                        <img src="{{ asset('storage/' . $kamar->gambar) }}" class="card-img-top" alt="{{ $kamar->tipe_kamar }}">
+                    @php
+                        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+                        $nama = basename(str_replace('\\', '/', trim((string) $kamar->gambar)));
+                        $foto = null;
+                        $contoh = false;
+
+                        // Periksa disk Laravel langsung agar tetap berfungsi tanpa public/storage.
+                        if (preg_match('/\A[\w.-]+\.(?:jpe?g|png|webp)\z/i', $nama)
+                            && $disk->exists('kamar/' . $nama)) {
+                            $foto = $nama;
+                        } elseif (preg_match('/\Akmr-00[1-5]\z/i', (string) $kamar->id_kamar)) {
+                            // Lima berkas contoh di repo memang memiliki ekstensi .jpg.jpg.
+                            $namaContoh = strtolower($kamar->id_kamar) . '.jpg.jpg';
+                            if ($disk->exists('kamar/' . $namaContoh)) {
+                                $foto = $namaContoh;
+                                $contoh = true;
+                            }
+                        }
+                    @endphp
+                    @if($foto)
+                        <div class="position-relative">
+                            <img src="{{ asset('storage/kamar/' . rawurlencode($foto)) }}"
+                                 class="card-img-top" alt="{{ $kamar->tipe_kamar }}">
+                            @if($contoh)
+                                <span class="badge bg-dark position-absolute bottom-0 start-0 m-2">Foto contoh</span>
+                            @endif
+                        </div>
                     @else
                         <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 220px;">
                             <span><i class="bi bi-image fs-2"></i> Tidak Ada Gambar</span>
